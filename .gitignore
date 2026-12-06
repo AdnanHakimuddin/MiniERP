@@ -20,3 +20,5 @@ secrets.json
 ## OS
 .DS_Store
 Thumbs.db
+*.bundle
+build-test.log
