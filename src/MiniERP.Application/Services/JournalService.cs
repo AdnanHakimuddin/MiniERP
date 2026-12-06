@@ -72,8 +72,9 @@ public class JournalService : IJournalService
         var account = await _uow.Accounts.GetByIdAsync(accountId)
                       ?? throw new NotFoundException(nameof(Account), accountId);
 
+        var toDate = to?.Date ?? new DateTime(9999, 12, 31);
         var lines = await _uow.JournalLines.ListAsync(
-            l => l.AccountId == accountId && (to == null || l.JournalEntry.Date <= to.Value.Date),
+            l => l.AccountId == accountId && l.JournalEntry.Date <= toDate,
             "JournalEntry");
 
         var ordered = lines.OrderBy(l => l.JournalEntry.Date).ThenBy(l => l.JournalEntry.CreatedAtUtc)
