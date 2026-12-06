@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        run: dotnet restore MiniERP.sln
+
+      - name: Build
+        run: dotnet build MiniERP.sln --configuration Release --no-restore
+
+      - name: Test (with coverage)
+        run: >
+          dotnet test MiniERP.sln --configuration Release --no-build
+          --collect:"XPlat Code Coverage" --results-directory ./coverage
+          --logger "trx;LogFileName=test-results.trx"
+
+      - name: Upload coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: |
+            coverage/**/coverage.cobertura.xml
+            coverage/**/*.trx
+          if-no-files-found: warn
