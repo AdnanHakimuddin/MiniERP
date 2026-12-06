@@ -1,5 +1,7 @@
 # MiniERP
 
+[![CI](https://github.com/AdnanHakimuddin/MiniERP/actions/workflows/ci.yml/badge.svg)](https://github.com/AdnanHakimuddin/MiniERP/actions/workflows/ci.yml)
+
 A compact **ERP back-end** built to show enterprise accounting skills in a clean, testable .NET 8 codebase:
 **General Ledger, Accounts Payable and Accounts Receivable** with double-entry bookkeeping, automatic posting
 rules, aging reports and a full audit trail.
@@ -83,7 +85,7 @@ live in the Domain so they hold no matter which entry point is used.
 | Versioning / docs | Asp.Versioning (URL segment), Swashbuckle (Swagger UI, XML comments, JWT) |
 | Validation / mapping | FluentValidation, AutoMapper |
 | Logging | Serilog (console + rolling file) |
-| Tests | xUnit, FluentAssertions, Moq, `WebApplicationFactory` |
+| Tests | xUnit, FluentAssertions, Moq, `WebApplicationFactory`, bash/curl smoke test |
 | Packaging | Docker, docker-compose (API + SQL Server) |
 | CI | GitHub Actions (restore, build, test, upload coverage) |
 
@@ -114,6 +116,7 @@ No secrets are stored in the repo. `appsettings.Development.json` only contains 
 | `Seed__Enabled` | Load the demo data on start-up | `true` |
 | `Swagger__Enabled` | Expose Swagger outside Development | `true` |
 | `SA_PASSWORD` | SQL Server `sa` password (docker-compose only) | strong password |
+| `AutoMapper__LicenseKey` | Optional. AutoMapper 15+ logs a licence notice without a key (free community keys exist) | key from luckypennysoftware.com |
 
 The API refuses to start while `Jwt__Secret` is missing or still the `CHANGE_ME...` placeholder.
 
@@ -161,7 +164,13 @@ dotnet run --project tests/MiniERP.CoreChecks    # 71 dependency-free checks of 
 `MiniERP.CoreChecks` compiles the domain rules, posting rules, aging and paging code directly (no NuGet
 packages), so it is a quick smoke test; the xUnit suites cover the rest.
 
-The xUnit suites have 170+ test methods. Highlights:
+Every push runs in GitHub Actions: a vulnerable-package gate, build, **71 core checks, 171 unit tests,
+24 integration tests**, then a **Docker job** that starts the API with a real SQL Server via
+`docker compose` and runs `scripts/smoke-test.sh` (31 end-to-end HTTP checks: auth, roles, 400/401/403/404/409/422,
+journal posting, bill and invoice lifecycles, aging, v1/v2 trial balance, audit log). You can run the same smoke
+test locally against `docker compose up`: `./scripts/smoke-test.sh http://localhost:8080`.
+
+Highlights:
 
 * **Double-entry rules** - balanced/unbalanced entries (including one-cent differences), negative amounts, both-sides lines, rounding, single-line entries, and rejection through the API with nothing persisted.
 * **Aging reports** - every bucket boundary (0, 30, 31, 60, 61, 90, 91 days), not-yet-due items, partial payments, paid/draft exclusion, per-party grouping, totals, changing the as-of date, and reconciliation of the aging total with the AP/AR control account.
@@ -255,7 +264,7 @@ curl -s "$BASE/audit-logs?entityName=Bill&pageSize=5" -H "Authorization: Bearer 
 
 ## What I would add next
 
-* EF Core **migrations** and a migration step in CI; run the integration suite against SQL Server in a container too.
+* EF Core **migrations** and a migration step in CI; run the xUnit integration suite against SQL Server too (today only the smoke test does).
 * **Reversing/correcting entries** and period close (lock posted periods) instead of editing history.
 * Refresh-token **family revocation** on reuse, account lockout and password change/reset flows.
 * **Idempotency keys** on posting endpoints and optimistic concurrency (`rowversion`) on bills and invoices.

@@ -16,7 +16,6 @@ RUN dotnet publish src/MiniERP.Api/MiniERP.Api.csproj -c Release -o /app/publish
 # ---- runtime ----
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
 WORKDIR /app
-ENV ASPNETCORE_URLS=http://+:8080
 RUN mkdir -p /app/logs && chown -R app:app /app/logs
 COPY --from=build /app/publish .
 USER app
