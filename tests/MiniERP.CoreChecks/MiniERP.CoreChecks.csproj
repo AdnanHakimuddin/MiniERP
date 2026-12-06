@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <!-- Compiles the package-free core (domain rules, posting rules, aging, paging) directly, so it
+       runs anywhere with only the .NET 8 SDK: dotnet run on this project -->
+  <ItemGroup>
+    <Compile Include="..\..\src\MiniERP.Domain\**\*.cs" Exclude="..\..\src\MiniERP.Domain\obj\**;..\..\src\MiniERP.Domain\bin\**" />
+    <Compile Include="..\..\src\MiniERP.Application\Posting\PostingRules.cs" />
+    <Compile Include="..\..\src\MiniERP.Application\Reports\AgingReportBuilder.cs" />
+    <Compile Include="..\..\src\MiniERP.Application\Common\Paging.cs" />
+    <Compile Include="..\..\src\MiniERP.Application\Dtos\Dtos.cs" />
+  </ItemGroup>
+</Project>

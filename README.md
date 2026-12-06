@@ -154,7 +154,14 @@ dotnet test tests/MiniERP.UnitTests           # fast, no web host
 dotnet test --collect:"XPlat Code Coverage"   # with coverage (as in CI)
 ```
 
-The suite has 170+ test methods. Highlights:
+```bash
+dotnet run --project tests/MiniERP.CoreChecks    # 71 dependency-free checks of the core rules, needs only the SDK
+```
+
+`MiniERP.CoreChecks` compiles the domain rules, posting rules, aging and paging code directly (no NuGet
+packages), so it is a quick smoke test; the xUnit suites cover the rest.
+
+The xUnit suites have 170+ test methods. Highlights:
 
 * **Double-entry rules** - balanced/unbalanced entries (including one-cent differences), negative amounts, both-sides lines, rounding, single-line entries, and rejection through the API with nothing persisted.
 * **Aging reports** - every bucket boundary (0, 30, 31, 60, 61, 90, 91 days), not-yet-due items, partial payments, paid/draft exclusion, per-party grouping, totals, changing the as-of date, and reconciliation of the aging total with the AP/AR control account.
