@@ -1,0 +1,22 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+*.log
+logs/
+TestResults/
+coverage/
+*.db
+*.db-shm
+*.db-wal
+## Secrets / local config
+.env
+appsettings.Local.json
+appsettings.Production.json
+secrets.json
+## OS
+.DS_Store
+Thumbs.db
