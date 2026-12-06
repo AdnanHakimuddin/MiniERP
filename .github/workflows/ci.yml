@@ -9,17 +9,25 @@ jobs:
   build-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 8.0.x
 
       - name: Restore
         run: dotnet restore MiniERP.sln
 
+      - name: Check for vulnerable packages
+        run: |
+          dotnet list MiniERP.sln package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then exit 1; fi
+
       - name: Build
         run: dotnet build MiniERP.sln --configuration Release --no-restore
+
+      - name: Core checks
+        run: dotnet run --project tests/MiniERP.CoreChecks --configuration Release --no-build
 
       - name: Test (with coverage)
         run: >
@@ -29,10 +37,35 @@ jobs:
 
       - name: Upload coverage
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: coverage
           path: |
             coverage/**/coverage.cobertura.xml
             coverage/**/*.trx
           if-no-files-found: warn
+
+  docker-smoke:
+    runs-on: ubuntu-latest
+    needs: build-test
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Create throw-away secrets for this run
+        run: |
+          echo "SA_PASSWORD=Ci_$(openssl rand -hex 12)!Aa1" >> .env
+          echo "JWT_SECRET=$(openssl rand -base64 48)" >> .env
+
+      - name: Start API and SQL Server
+        run: docker compose up -d --build --wait --wait-timeout 300
+
+      - name: End-to-end smoke test
+        run: ./scripts/smoke-test.sh http://localhost:8080
+
+      - name: API logs
+        if: always()
+        run: docker compose logs api --tail 200
+
+      - name: Stop
+        if: always()
+        run: docker compose down -v

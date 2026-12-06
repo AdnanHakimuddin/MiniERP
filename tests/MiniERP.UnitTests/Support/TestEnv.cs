@@ -1,6 +1,7 @@
 using AutoMapper;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MiniERP.Application.Abstractions;
 using MiniERP.Application.Dtos;
@@ -39,7 +40,7 @@ public sealed class TestEnv : IDisposable
         Db.Database.EnsureCreated();
 
         Uow = new UnitOfWork(Db);
-        Mapper = new MapperConfiguration(c => c.AddProfile<MappingProfile>()).CreateMapper();
+        Mapper = new MapperConfiguration(c => c.AddProfile<MappingProfile>(), NullLoggerFactory.Instance).CreateMapper();
     }
 
     public DateTime Today { get; }

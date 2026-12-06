@@ -39,7 +39,12 @@ if (string.IsNullOrWhiteSpace(jwt.Secret) || jwt.Secret.Length < 32 ||
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
-builder.Services.AddAutoMapper(typeof(MappingProfile).Assembly);
+builder.Services.AddAutoMapper(cfg =>
+{
+    // Optional: AutoMapper 15+ logs a notice when no license key is set (free community keys exist).
+    var licenseKey = builder.Configuration["AutoMapper:LicenseKey"];
+    if (!string.IsNullOrWhiteSpace(licenseKey)) cfg.LicenseKey = licenseKey;
+}, typeof(MappingProfile).Assembly);
 builder.Services.AddValidatorsFromAssemblyContaining<CreateAccountRequestValidator>();
 
 builder.Services.AddScoped<IPostingService, PostingService>();
